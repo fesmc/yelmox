@@ -335,6 +335,7 @@
     restart_relax   = 500               ! [yrs] Years to relax from restart=>input topography
     log_timestep    = False
     disable_kill    = False             ! Disable automatic kill if unstable
+    lin_solver      = "native"          ! Linear solver: "native" (results independent of the OpenMP thread count) or "lis"
     zeta_scale      = "exp"             ! "linear", "exp", "tanh"
     zeta_exp        = 2.0
     nz_aa           = 10                ! Vertical resolution in ice
