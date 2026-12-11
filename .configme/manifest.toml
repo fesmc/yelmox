@@ -4,7 +4,7 @@
 package = "yelmox"
 deps = [
     "fesm-utils:stable",
-    "yelmo:stable",
+    "yelmo:dev",
     "FastIsostasy:stable",
     "rembo1:stable",
     "chion:stable",
