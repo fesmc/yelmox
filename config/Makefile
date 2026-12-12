@@ -10,6 +10,7 @@ libdir = libs
 # Command-line options at make call
 debug  ?= 0
 openmp ?= 1
+lis    ?= 0     # 1: link LIS (yelmo.lin_solver = "lis"; needs fesm-utils make lis)
 
 ## COMPILER CONFIGURATION ##
 # Loaded from a config/<host> fragment by `python config.py --file <host>`,
@@ -53,13 +54,13 @@ include config/Makefile_yelmox.mk
 ##
 ###############################################
 
-# Sanity check: fail early if fesm-utils' external deps (LIS + FFTW) aren't
-# built yet. They are built one-time by `make libs` inside fesm-utils/, which
-# is kept as a manual step because compiling LIS + FFTW is slow (~10-30 min)
-# and machine/compiler-specific.
+# Sanity check: fail early if fesm-utils' external deps (FFTW, and LIS with
+# lis=1) aren't built yet. They are built one-time by `make libs` inside
+# fesm-utils/, which is kept as a manual step because compiling them is slow
+# (~10-30 min) and machine/compiler-specific.
 fesmutils-deps-check:
 	@_lis_ok=1; _fftw_ok=1; \
-	[ -f $(LISROOT)/lib/liblis.a ]   || _lis_ok=0; \
+	[ "$(lis)" != "1" ] || [ -f $(LISROOT)/lib/liblis.a ] || _lis_ok=0; \
 	[ -f $(FFTWROOT)/lib/libfftw3.a ] || _fftw_ok=0; \
 	if [ $$_lis_ok -eq 0 ] || [ $$_fftw_ok -eq 0 ]; then \
 	  echo ""; \
@@ -84,7 +85,7 @@ fesmutils-static: fesmutils-deps-check
 # yelmo-static; fesmutils-static must run first so the fesm-utils/FFTW includes
 # FastHydrology needs are in place before yelmo descends into it.
 yelmo-static: fesmutils-static
-	$(MAKE) -C $(YELMOROOT) yelmo-static openmp=$(openmp)
+	$(MAKE) -C $(YELMOROOT) yelmo-static openmp=$(openmp) lis=$(lis)
 	cp $(YELMOROOT)/git_yelmo.txt ./
 
 # Compile static library in its own directory
@@ -111,14 +112,14 @@ rembo-static: fesmutils-static
 # ---------------------------------------------------------------------------
 
 yelmox : fesmutils-static yelmo-static isostasy-static chion-static insol-static $(rembo_dep) $(yelmox_libs)
-	$(FC) $(DFLAGS) $(FFLAGS) $(INC_FESMUTILS) $(INC_LIS) $(INC_ISOSTASY) $(INC_CHION) $(INC_INSOL) $(INC_YELMO) -o $(bindir)/yelmox.x yelmox/yelmox.f90 \
+	$(FC) $(DFLAGS) $(FFLAGS) $(INC_FESMUTILS) $(INC_ISOSTASY) $(INC_CHION) $(INC_INSOL) $(INC_YELMO) -o $(bindir)/yelmox.x yelmox/yelmox.f90 \
 		$(yelmox_libs) $(rembo_lib) $(LFLAGS)
 	@echo " "
 	@echo "    yelmox.x is ready."
 	@echo " "
 
 yelmox_bipolar : fesmutils-static yelmo-static isostasy-static chion-static insol-static $(rembo_dep) $(yelmox_libs) $(obm_libs)
-	$(FC) $(DFLAGS) $(FFLAGS) $(INC_FESMUTILS) $(INC_LIS) $(INC_ISOSTASY) $(INC_CHION) $(INC_INSOL) $(INC_YELMO) -o $(bindir)/yelmox_bipolar.x yelmox_bipolar/yelmox_bipolar.f90 \
+	$(FC) $(DFLAGS) $(FFLAGS) $(INC_FESMUTILS) $(INC_ISOSTASY) $(INC_CHION) $(INC_INSOL) $(INC_YELMO) -o $(bindir)/yelmox_bipolar.x yelmox_bipolar/yelmox_bipolar.f90 \
 		$(yelmox_libs) $(obm_libs) $(rembo_lib) $(LFLAGS)
 	@echo " "
 	@echo "    yelmox_bipolar.x is ready."
