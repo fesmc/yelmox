@@ -3,7 +3,7 @@
 # dependency tags.
 package = "yelmox"
 deps = [
-    "fesm-utils:stable",
+    "fesm-utils:dev",
     "yelmo:dev",
     "FastIsostasy:stable",
     "rembo1:stable",
