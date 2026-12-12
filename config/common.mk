@@ -15,6 +15,8 @@ FFTWROOT = fesm-utils/fftw/fftw-serial
 INC_FFTW = -I${FFTWROOT}/include
 LIB_FFTW = -L${FFTWROOT}/lib -lfftw3 -lm
 
+# LIS: optional (make lis=1, for yelmo.lin_solver = "lis"); Yelmo's default
+# linear solvers are fesm-utils' fesm_linsolve.
 LISROOT = fesm-utils/lis/lis-serial
 INC_LIS = -I${LISROOT}/include
 LIB_LIS = -L${LISROOT}/lib -llis
@@ -94,4 +96,9 @@ endif
 # macbook does this). ?= leaves any such earlier machine setting in force.
 LFLAGS_EXTRA ?= -Wl,-zmuldefs
 
-LFLAGS = $(LIB_YELMO) $(LIB_ISOSTASY) $(LIB_CHION) $(LIB_INSOL) $(LIB_FESMUTILS) $(LIB_FASTHYDRO) $(LIB_ELSA) $(LIB_TRACER) $(LIB_NC) $(LIB_LIS) $(LIB_FFTW) $(LFLAGS_EXTRA)
+LIB_LINEAR =
+ifeq ($(lis), 1)
+    LIB_LINEAR = $(LIB_LIS)
+endif
+
+LFLAGS = $(LIB_YELMO) $(LIB_ISOSTASY) $(LIB_CHION) $(LIB_INSOL) $(LIB_FESMUTILS) $(LIB_FASTHYDRO) $(LIB_ELSA) $(LIB_TRACER) $(LIB_NC) $(LIB_LINEAR) $(LIB_FFTW) $(LFLAGS_EXTRA)

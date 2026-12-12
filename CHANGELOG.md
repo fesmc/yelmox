@@ -27,6 +27,9 @@ annotated git tag. Dates are release (tag) dates.
   the setups table and the rules behind it.
 
 ### Changed
+- LIS is optional: linked only with `make ... lis=1` (passed on to yelmo), for
+  `yelmo.lin_solver = "lis"`; the default build has no LIS (Yelmo's linear solvers are
+  fesm-utils' `fesm_linsolve`). Switching `lis` needs a clean yelmo build.
 - Coefficient output: the driver writes the coefficients and the barystatic sea level to
   the run's own 1D file `forcing_ts.nc` (`[tm_1D]` cadence, both drivers; in
   yelmox_bipolar the run folder, not each domain's), under their names (`gmt`, not
