@@ -5,6 +5,8 @@ annotated git tag. Dates are release (tag) dates.
 
 ## [Unreleased]
 
+## [v2.5] - 2026-12-13
+
 ### Added
 - Coefficients of kind `scaled` (`[coef_<name>] method = "scaled"`, `coef`, `factor`):
   `factor` x a tsgen coefficient of the registry, set right after it each step (terms on
@@ -94,6 +96,10 @@ annotated git tag. Dates are release (tag) dates.
   par file had lost the `corr_b*` keys its basin list named. `corr_names` lists the
   basins with a correction (b6, b12, b14, b15, b16, b17); `yelmox_Antarctica.nml`
   defines `corr_b6`, `corr_b16`, `corr_b17` again. No change in answers.
+
+### Known issues
+- Pyrenees (`yelmox_Pyrenees.nml`, PYR-250M) from a glacial start (`ctrl.time_init=-21e3`) stops after
+  ~30 years (`yelmo_check_kill`: too many dt_min steps); the same with LIS, so not the linear solver.
 
 ## [v2.4] - 2026-10-23
 
