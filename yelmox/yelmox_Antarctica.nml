@@ -723,11 +723,15 @@
     corr_method     = "tf"  ! none, tf or bmb: corrections by region
     corr_names      = "b1" "b12" "b14" "b15"
     corr_values     = 0.3 0.3 -1.5 0.0
-    ! corr_b<k>: Zwally2012 basin k (1 Ronne, 12 Ross, 14 Pine Island, 15 Abbott)
+    ! corr_b<k>: Zwally2012 basin k (1 Ronne, 12 Ross, 14 Pine Island, 15 Abbott;
+    ! 6, 16, 17 for scripts/ant-paleo)
     corr_b1 = "Zwally2012:1"
+    corr_b6 = "Zwally2012:6"
     corr_b12 = "Zwally2012:12"
     corr_b14 = "Zwally2012:14"
     corr_b15 = "Zwally2012:15"
+    corr_b16 = "Zwally2012:16"
+    corr_b17 = "Zwally2012:17"
     
     tf_correction   = False        ! no grid-specific tf file: mshlf runs from the remapped climate forcing
     tf_path         = "ice_data/{domain}/{grid_name}/{grid_name}_OCEAN_ISMIP6_J20.nc"

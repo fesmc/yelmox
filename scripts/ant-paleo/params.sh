@@ -45,8 +45,9 @@ antpal_physics=(
     "yhyd.till_delta=0.8"
     "ymat.enh_shlf=0.7"                 # enhancement factor, shelves
     # thermal forcing corrections by Zwally basin ([marine_shelf] corr_b<k>)
-    "marine_shelf.corr_names==b1,b2,b3,b4,b5,b6,b7,b8,b9,b10,b11,b12,b13,b14,b15,b16,b17,b18"
-    "marine_shelf.corr_values==0.0,0.0,0.0,0.0,0.0,0.9,0.0,0.0,0.0,0.0,0.0,0.5,0.0,-1.0,-1.0,-0.7,-0.7,0.0"
+    # (the basins with a correction; each corr_b<k> is defined in the par file)
+    "marine_shelf.corr_names==b6,b12,b14,b15,b16,b17"
+    "marine_shelf.corr_values==0.9,0.5,-1.0,-1.0,-0.7,-0.7"
     # optimization and relaxation of the spin-up
     "opt.cf_time_end=7.5e3"             # [yr] end of the cf_ref optimization
     "opt.cf_init=-1.0"                  # initial cf_ref from cb_tgt

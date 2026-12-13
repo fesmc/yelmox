@@ -90,6 +90,10 @@ annotated git tag. Dates are release (tag) dates.
   flipped every year by thousands of m/yr at the western border. They now get no
   anomaly (the reference climate). `esm_atm_anomaly` computes the anomalies of both
   periods (historical, projection).
+- `scripts/ant-paleo`: the spin-up and lgp stopped at init (`corr_b2` not found): the
+  par file had lost the `corr_b*` keys its basin list named. `corr_names` lists the
+  basins with a correction (b6, b12, b14, b15, b16, b17); `yelmox_Antarctica.nml`
+  defines `corr_b6`, `corr_b16`, `corr_b17` again. No change in answers.
 
 ## [v2.4] - 2026-10-23
 
