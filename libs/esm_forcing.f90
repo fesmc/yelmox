@@ -600,7 +600,6 @@ contains
         logical,  intent(IN) :: use_smb  
     
         ! Local variables
-        integer  :: m
         real(wp) :: anomaly
         real(wp), allocatable :: to_esm_ref(:,:,:), so_esm_ref(:,:,:)   ! the esm reference ocean, extrapolated
 
@@ -649,24 +648,8 @@ contains
 
                     ! === Historical period ===
                     if (time .le. time_hist(2)) then
-                        ! === Atmospheric fields === 
-                        call varslice_update(esm%ts_hist,[time],method="extrap",rep=12)
-                        if (use_smb) then
-                            call varslice_update(esm%smb_hist,[time],method="extrap",rep=12)
-                            call varslice_update(esm%dsmbdz_hist,[time],method="extrap",rep=1)
-                            esm%dsmbdz(:,:) = esm%dsmbdz_hist%var(:,:,1,1)
-                        else
-                            call varslice_update(esm%pr_hist,[time],method="extrap",rep=12)
-                        end if
-
-                        do m = 1, 12 
-                            esm%dts(:,:,m) = esm%ts_hist%var(:,:,m,1)-esm%ts_esm_ref%var(:,:,m,1)
-                            if (use_smb) then
-                                esm%dsmb(:,:,m) = esm%smb_hist%var(:,:,m,1)-esm%smb_esm_ref%var(:,:,m,1)
-                            else
-                                esm%dpr(:,:,m) = esm%pr_hist%var(:,:,m,1)/(esm%pr_esm_ref%var(:,:,m,1)+1e-8)
-                            end if
-                        end do
+                        ! === Atmospheric fields ===
+                        call esm_atm_anomaly(esm,esm%ts_hist,esm%smb_hist,esm%pr_hist,esm%dsmbdz_hist,time,use_smb)
                         ! ===   Oceanic fields   ===
                         call esm_ocean_anomaly(esm%dto,mshlf,esm%to_hist,to_esm_ref,time, &
                                                H_ice,basins,z_bed,f_grnd,z_sl)
@@ -682,23 +665,7 @@ contains
                     else if (time .ge. time_proj(1)) then
 
                         ! === Atmospheric fields ===
-                        call varslice_update(esm%ts_proj, [time],method="extrap",rep=12)
-                        if (use_smb) then
-                            call varslice_update(esm%smb_proj, [time],method="extrap",rep=12)
-                            call varslice_update(esm%dsmbdz_proj, [time],method="extrap",rep=1)
-                            esm%dsmbdz(:,:) = esm%dsmbdz_proj%var(:,:,1,1)
-                        else
-                            call varslice_update(esm%pr_proj, [time],method="extrap",rep=12)
-                        end if
-
-                        do m = 1, 12
-                            esm%dts(:,:,m) = esm%ts_proj%var(:,:,m,1)-esm%ts_esm_ref%var(:,:,m,1)
-                            if (use_smb) then
-                                esm%dsmb(:,:,m) = esm%smb_proj%var(:,:,m,1)-esm%smb_esm_ref%var(:,:,m,1)
-                            else
-                                esm%dpr(:,:,m) = esm%pr_proj%var(:,:,m,1)/(esm%pr_esm_ref%var(:,:,m,1)+1e-8)
-                            end if
-                        end do    
+                        call esm_atm_anomaly(esm,esm%ts_proj,esm%smb_proj,esm%pr_proj,esm%dsmbdz_proj,time,use_smb)
                         
                         ! ===   Oceanic fields   ===
                         call esm_ocean_anomaly(esm%dto,mshlf,esm%to_proj,to_esm_ref,time, &
@@ -753,6 +720,48 @@ contains
         return 
     
     end subroutine esm_forcing_update
+
+    subroutine esm_atm_anomaly(esm,ts,smb,pr,dsmbdz,time,use_smb)
+        ! Atmospheric anomalies of one transient ESM period (historical or
+        ! projection) relative to the ESM reference: dts, and dsmb with the smb
+        ! gradient dsmbdz (use_smb) or the precipitation ratio dpr. Cells without
+        ! ESM data (missing in the field or its reference, e.g. outside the
+        ! domain of the ESM product) get no anomaly: the reference climate.
+
+        implicit none
+
+        type(esm_forcing_class), intent(INOUT) :: esm
+        type(varslice_class),    intent(INOUT) :: ts, smb, pr, dsmbdz
+        real(dp),                intent(IN)    :: time
+        logical,                 intent(IN)    :: use_smb
+
+        integer :: m
+
+        call varslice_update(ts,[time],method="extrap",rep=12)
+        if (use_smb) then
+            call varslice_update(smb,[time],method="extrap",rep=12)
+            call varslice_update(dsmbdz,[time],method="extrap",rep=1)
+            esm%dsmbdz = dsmbdz%var(:,:,1,1)
+            where (esm%dsmbdz == mv) esm%dsmbdz = 0.0_wp
+        else
+            call varslice_update(pr,[time],method="extrap",rep=12)
+        end if
+
+        do m = 1, 12
+            esm%dts(:,:,m) = ts%var(:,:,m,1) - esm%ts_esm_ref%var(:,:,m,1)
+            where (ts%var(:,:,m,1) == mv .or. esm%ts_esm_ref%var(:,:,m,1) == mv) esm%dts(:,:,m) = 0.0_wp
+            if (use_smb) then
+                esm%dsmb(:,:,m) = smb%var(:,:,m,1) - esm%smb_esm_ref%var(:,:,m,1)
+                where (smb%var(:,:,m,1) == mv .or. esm%smb_esm_ref%var(:,:,m,1) == mv) esm%dsmb(:,:,m) = 0.0_wp
+            else
+                esm%dpr(:,:,m) = pr%var(:,:,m,1) / (esm%pr_esm_ref%var(:,:,m,1)+1e-8)
+                where (pr%var(:,:,m,1) == mv .or. esm%pr_esm_ref%var(:,:,m,1) == mv) esm%dpr(:,:,m) = 1.0_wp
+            end if
+        end do
+
+        return
+
+    end subroutine esm_atm_anomaly
 
     subroutine esm_ocean_anomaly(dvar,mshlf,vs,var_ref,time,H_ice,basins,z_bed,f_grnd,z_sl)
         ! Shelf-depth anomaly of a transient ESM ocean field (historical or

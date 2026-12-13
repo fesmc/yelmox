@@ -83,6 +83,14 @@ annotated git tag. Dates are release (tag) dates.
   model and both domains (`[forcing] coefs = "gmt" "dTo"`, `[forcing_north] terms =
   "regional_north" "ocean"`); the forcing and coupling comments point to the setups.
 
+### Fixed
+- esm forcing: cells without ESM data (missing in the transient field or its reference,
+  e.g. the ice outside the ISMIP7 Greenland domain on Ellesmere Island) took the fill
+  value into the anomalies `dts`, `dsmb`, `dsmbdz` (`dpr`): in GRL-16KM ssp585 the smb
+  flipped every year by thousands of m/yr at the western border. They now get no
+  anomaly (the reference climate). `esm_atm_anomaly` computes the anomalies of both
+  periods (historical, projection).
+
 ## [v2.4] - 2026-10-23
 
 ### Added
