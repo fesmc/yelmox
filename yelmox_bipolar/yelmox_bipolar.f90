@@ -45,7 +45,7 @@ program yelmox_bipolar
                                restart_bundle_dir
     use kryos_output,   only : domain_write_init, domain_write_step, &
                                domain_write_init_sm, domain_write_step_sm, &
-                               domain_write_1D, run_write_1D
+                               domain_write_1D, run_write_1D, YELMO_VARS_2D
     use kryos_forcing,  only : coefs_class, coefs_init, coefs_update, coefs_kill, &
                                coefs_restart_due, coefs_restart_fldr, &
                                coefs_restart_read, coefs_restart_write, coefs_check_used
@@ -139,9 +139,9 @@ program yelmox_bipolar
     !     and ice state built on it) sees the box ocean. ===
     if (oc%active_obm) then
         obm_file    = trim(oc%obm_name)//".nc"
-        ! obm_restart = "None"
-        ! if (trim(restart) /= "None") obm_restart = trim(restart)//"/obm_restart.nc"
-        if (trim(restart) /= "None") obm_restart = obm_file
+        obm_restart = "None"
+        if (trim(restart) /= "None") obm_restart = trim(restart)//"/obm_restart.nc"
+        ! if (trim(restart) /= "None") obm_restart = obm_file
         call obm_init(obox, path_par, oc%obm_name, obm_restart)
         call write_obm_init(obm_file, ts%time, "years")
         call coupling_obm2ism(obox, oc%obm_name, coefs)
@@ -383,7 +383,7 @@ contains
         type(kryos_domain), intent(inout) :: dom
         character(len=*), intent(in)    :: outfldr
 
-        if (do_2D)   call domain_write_step(dom, trim(outfldr), ts%time)
+        if (do_2D)   call domain_write_step(dom, trim(outfldr), ts%time, nms=[YELMO_VARS_2D, "f_ice", "f_grnd"])
         if (do_2Dsm) call domain_write_step_sm(dom, trim(outfldr), ts%time)
         if (do_1D)   call domain_write_1D(dom, trim(outfldr), ts%time)
     end subroutine write_domain_step
