@@ -141,7 +141,7 @@
     ! the global mean gmt amplified (term_regional_north; its box: dTa_north).
     method = "scaled"
     coef   = "gmt"
-    factor = 1.5
+    factor = 1.8
     units  = "K"
 /
 
@@ -150,7 +150,7 @@
     ! the global mean gmt amplified (term_regional_south; its box: dTa_south).
     method = "scaled"
     coef   = "gmt"
-    factor = 1.5
+    factor = 1.8
     units  = "K"
 /
 
@@ -189,6 +189,7 @@
     method  = "derived"
     from    = "obm_north"
     anomaly = True     ! minus its initial value (False: the temperature itself)
+    factor = 0.5
     units   = "K"
 /
 
@@ -197,6 +198,7 @@
     method  = "derived"
     from    = "obm_south"
     anomaly = True
+    factor = 0.5
     units   = "K"
 /
 

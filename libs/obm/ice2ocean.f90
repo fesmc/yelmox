@@ -65,7 +65,7 @@ function calc_fwf(rho_water,rho_ice,sec_year,mb,smb,bmb,cmb,Hice,dHidt,f_grnd,dx
             error stop 1
     end select
 
-    fwf = -dV_ice*conv_m3a_Sv
+    fwf = -dV_ice*conv_m3a_Sv   ! Sv
 
     return
 

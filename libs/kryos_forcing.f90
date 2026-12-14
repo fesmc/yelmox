@@ -287,7 +287,7 @@ contains
             associate(c => coefs%coef(k))
             if (.not. (c%kind == "derived" .and. trim(c%drv%from) == trim(from))) cycle
             c%f = tstar
-            if (c%drv%anomaly) c%f = tstar - tstar_init
+            if (c%drv%anomaly) c%f = c%drv%factor*(tstar - tstar_init) ! the transfer factor was missing -- spm
             end associate
         end do
     end subroutine coefs_set_obm

@@ -384,7 +384,7 @@ contains
 
         real(wp) :: fwf
 
-        fwf  = calc_fwf(dom%yelmo%bnd%c%rho_w, dom%yelmo%bnd%c%rho_ice, &
+        fwf = calc_fwf(dom%yelmo%bnd%c%rho_w, dom%yelmo%bnd%c%rho_ice, &
                         dom%yelmo%bnd%c%sec_year, &
                         dom%yelmo%tpo%now%mb_net, dom%yelmo%tpo%now%smb, &
                         dom%yelmo%tpo%now%bmb,    dom%yelmo%tpo%now%cmb, &
